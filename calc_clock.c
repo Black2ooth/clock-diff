@@ -1,5 +1,5 @@
 #include <stdio.h>
-
+#include <stdlib.h>
 /*
  * This program is for obtaining the difference in two times or calculating hours worked.
  * Use:
@@ -10,17 +10,17 @@
 enum Meridiem { AM, PM };
 
 typedef struct {
-	int hours         ;
-	int minutes       ;
-	enum Meridiem mer ;	
+	int           hours   ;
+	int           minutes ;
+	enum Meridiem mer     ;	
 } Ttime ;
 
 typedef struct {
-	Ttime          T1;
-	Ttime          T2;
+	Ttime T1;
+	Ttime T2;
 } InputVs ;
 
-Ttime Tdiff( InputVs *f ) {
+void Tdiff( InputVs *f, Ttime *out, short print_flag ) {
 	int   t1g = 0     ;
 	Ttime ret = {0}   ;
 	Ttime t1  = f->T1 ;
@@ -53,21 +53,19 @@ Ttime Tdiff( InputVs *f ) {
 	
 	ret.hours   = diff / 60 ;
 	ret.minutes = diff % 60 ;
-	
-	return ret ;
+
+	if (print_flag)
+		printf(" %d:%d\n", ret.hours, ret.minutes );
+	out = &ret;
 }
 
-int main( int argc, char **argv ) {
+InputVs *parse_input(int argc, char **argv ) {
 	int i, j, res, res2;
-	InputVs F;
-	Ttime result ;
+	InputVs *F = NULL;
 	enum Meridiem m;
-	
-	if ( argc < 3 || argc > 3 ) {
-		printf("Usage: ccalc time-value (+/-) time-2\n");
-		return -1;
-	}
 
+	F = malloc( sizeof( InputVs ));
+	
 	/* Input parsing */
 	for ( i=1; i<argc; i++ ) {
 		/* IF == NUMBER */
@@ -98,33 +96,47 @@ int main( int argc, char **argv ) {
 		}
 		else {
 			printf("Must provide numbers only\n");
-			return -1;
+			return NULL;
 		}
 
 		/* value capping */
 		if ( res >= 13 || res2 >= 60 ) {
 			printf("Error: One or more values exceeds the limit time-value\n");
-			return -1 ;
+			return NULL ;
 		}
 
 		/* Assign by values iteration */
 		if ( i == 1 ) {
-			F.T1.hours   = res  ;
-			F.T1.minutes = res2 ;
-			F.T1.mer     = m    ;
+			F->T1.hours   = res  ;
+			F->T1.minutes = res2 ;
+			F->T1.mer     = m    ;
 		}
 		else {
-			F.T2.hours   = res  ;
-			F.T2.minutes = res2 ;
-			F.T2.mer     = m    ;
+			F->T2.hours   = res  ;
+			F->T2.minutes = res2 ;
+			F->T2.mer     = m    ;
 		}				
 	}
 	
-	result = Tdiff( &F );
-		
-	/* Result output */
-	printf(" %d:%d\n", result.hours, result.minutes );		
+	return F;
+}
+
+int main( int argc, char **argv ) {
+	InputVs *F   ;
+	Ttime result ;
+
+	if ( argc < 3 || argc > 3 ) {
+		printf("Usage: ccalc time-value (+/-) time-2\n");
+		return -1;
+	}
+
+	F = parse_input(argc, argv);
+
+	/* Use result if needed */
+	Tdiff( F, &result, 1 );
 	
+	/* Memory allocated in parse_input() */
+	free(F);
 	return  0 ;
 }
 		
