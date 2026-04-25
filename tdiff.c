@@ -45,3 +45,6 @@ void Tdiff( InputVs *f, Ttime *out, short print_flag ) {
 	}
 }
 		
+void MTdiff( InputVs *f, Ttime *out, short print_flag ) {
+
+}
